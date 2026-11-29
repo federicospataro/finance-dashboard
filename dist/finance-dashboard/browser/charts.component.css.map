@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["angular:styles/component:css;15033932f7f02c2f920219baf5687cecfb406c1e8be663914e532c34c2843bb9;/Users/federicospataro/Desktop/banca/finance-dashboard/src/app/components/charts/charts.component.ts"],
+  "sourcesContent": ["\n    .charts-section { margin-bottom: 32px; }\n\n    .charts-grid {\n      display: grid;\n      grid-template-columns: repeat(2, 1fr);\n      gap: 20px;\n      @media (max-width: 900px) { grid-template-columns: 1fr; }\n    }\n\n    .chart-card    { padding: 24px; }\n    .chart-title   { font-size: 15px; font-weight: 700; margin-bottom: 4px; }\n    .chart-subtitle { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }\n\n    .chart-wrap {\n      position: relative;\n      height: 260px;\n      canvas { max-width: 100%; }\n    }\n    .chart-wrap--doughnut {\n      height: 290px;\n      display: flex; align-items: center; justify-content: center;\n    }\n  "],
+  "mappings": ";AACI,CAAC;AAAiB,iBAAe;AAAM;AAEvC,CAAC;AACC,WAAS;AACT,yBAAuB,OAAO,CAAC,EAAE;AACjC,OAAK;AACL,SAAO,CAAC,SAAS,EAAE;AAAS,2BAAuB;AAAK;AAC1D;AAEA,CAAC;AAAgB,WAAS;AAAM;AAChC,CAAC;AAAgB,aAAW;AAAM,eAAa;AAAK,iBAAe;AAAK;AACxE,CAAC;AAAiB,aAAW;AAAM,SAAO,IAAI;AAAe,iBAAe;AAAM;AAElF,CAAC;AACC,YAAU;AACV,UAAQ;AACR;AAAS,eAAW;AAAM;AAC5B;AACA,CAAC;AACC,UAAQ;AACR,WAAS;AAAM,eAAa;AAAQ,mBAAiB;AACvD;",
+  "names": []
+}
