@@ -1,0 +1,76 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  FinanceIQ — Angular 18 dashboard
+#  Regole per non versionare dipendenze, build, cache, file locali e dati reali
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Dipendenze ───────────────────────────────────────────────────────────────
+/node_modules
+/.pnp
+.pnp.*
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+
+# ── Output di build ──────────────────────────────────────────────────────────
+/dist
+/out-tsc
+/bazel-out
+/tmp
+
+# ── Cache / dev server di Angular ────────────────────────────────────────────
+/.angular/cache
+.sass-cache/
+/connect.lock
+/libpeerconnection.log
+/typings
+*.tsbuildinfo
+
+# ── Test e coverage ──────────────────────────────────────────────────────────
+/coverage
+/test-results
+/playwright-report
+
+# ── Variabili d'ambiente e segreti ───────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Log ──────────────────────────────────────────────────────────────────────
+*.log
+
+# ── Editor / IDE ─────────────────────────────────────────────────────────────
+.idea/
+.project
+.classpath
+.settings/
+*.launch
+*.sublime-project
+*.sublime-workspace
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
+
+# ── Impostazioni locali di agenti/AI ─────────────────────────────────────────
+.claude/settings.local.json
+
+# ── Sistema operativo ────────────────────────────────────────────────────────
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ── File temporanei / backup ─────────────────────────────────────────────────
+*.bak
+*.orig
+*~
+*.swp
+
+# ── Dati bancari personali (estratti conto reali: NON versionare) ────────────
+input.csv
+*.xlsx
+*.xls
+*.csv

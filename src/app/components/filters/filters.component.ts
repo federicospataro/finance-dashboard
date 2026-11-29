@@ -15,7 +15,7 @@ import { FilterState } from '../../models/transaction.model';
         <h3>🔍 {{ ui.t('filter.title') }}</h3>
         <div class="filters-actions">
           <span class="results-count">
-            {{ state.filteredTransactions().length }} / {{ state.transactions().length }}
+            {{ state.filteredTransactions().length }} / {{ state.periodTransactions().length }}
             {{ ui.t('stat.transactions') }}
           </span>
           <button class="btn btn--ghost btn--sm" (click)="reset()">{{ ui.t('filter.reset') }}</button>
@@ -32,28 +32,6 @@ import { FilterState } from '../../models/transaction.model';
             [placeholder]="ui.t('filter.search_placeholder')"
             [ngModel]="filters().searchText"
             (ngModelChange)="update({ searchText: $event })"
-          />
-        </div>
-
-        <!-- Dal -->
-        <div class="filter-group">
-          <label>{{ ui.t('filter.from') }}</label>
-          <input
-            class="input"
-            type="date"
-            [ngModel]="filters().dateFrom"
-            (ngModelChange)="update({ dateFrom: $event || null })"
-          />
-        </div>
-
-        <!-- Al -->
-        <div class="filter-group">
-          <label>{{ ui.t('filter.to') }}</label>
-          <input
-            class="input"
-            type="date"
-            [ngModel]="filters().dateTo"
-            (ngModelChange)="update({ dateTo: $event || null })"
           />
         </div>
 
@@ -113,10 +91,20 @@ import { FilterState } from '../../models/transaction.model';
           (click)="toggleIncome()"
         >{{ ui.t('filter.only_income') }}</button>
 
-        <button class="toggle-btn" (click)="preset('thisMonth')">{{ ui.t('filter.this_month') }}</button>
-        <button class="toggle-btn" (click)="preset('lastMonth')">{{ ui.t('filter.last_month') }}</button>
-        <button class="toggle-btn" (click)="preset('last3')">{{ ui.t('filter.last_3') }}</button>
-        <button class="toggle-btn" (click)="preset('thisYear')">{{ ui.t('filter.this_year') }}</button>
+        <button
+          class="toggle-btn"
+          [class.active]="filters().showExcluded"
+          (click)="toggleExcludedVisibility()"
+        >
+          👁 {{ filters().showExcluded ? ui.t('filter.show_excluded') : ui.t('filter.hide_excluded') }}
+          @if (state.excludedCount() > 0) { ({{ state.excludedCount() }}) }
+        </button>
+
+        <button
+          class="toggle-btn"
+          [disabled]="state.excludedCount() === 0"
+          (click)="state.includeAll()"
+        >♻️ {{ ui.t('table.include_all') }}</button>
       </div>
     </div>
   `,
@@ -138,12 +126,11 @@ import { FilterState } from '../../models/transaction.model';
 
     .filters-grid {
       display: grid;
-      grid-template-columns: 2fr repeat(5, 1fr);
+      grid-template-columns: 2fr repeat(3, 1fr);
       gap: 12px;
       margin-bottom: 14px;
 
-      @media (max-width: 1100px) { grid-template-columns: repeat(3, 1fr); }
-      @media (max-width: 700px)  { grid-template-columns: 1fr 1fr; }
+      @media (max-width: 1100px) { grid-template-columns: repeat(2, 1fr); }
       @media (max-width: 480px)  { grid-template-columns: 1fr; }
     }
 
@@ -177,6 +164,11 @@ import { FilterState } from '../../models/transaction.model';
         color: var(--accent);
         font-weight: 600;
       }
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
     }
   `],
 })
@@ -196,27 +188,7 @@ export class FiltersComponent {
     this.update({ onlyIncome: !this.filters().onlyIncome, onlyExpenses: false });
   }
 
-  preset(type: 'thisMonth' | 'lastMonth' | 'last3' | 'thisYear'): void {
-    const now = new Date();
-    const y = now.getFullYear(), m = now.getMonth();
-    const pad = (n: number) => String(n).padStart(2, '0');
-    const iso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-    let dateFrom: string, dateTo: string;
-    if (type === 'thisMonth') {
-      dateFrom = `${y}-${pad(m + 1)}-01`;
-      dateTo   = iso(new Date(y, m + 1, 0));
-    } else if (type === 'lastMonth') {
-      const lm = m === 0 ? 11 : m - 1, ly = m === 0 ? y - 1 : y;
-      dateFrom = `${ly}-${pad(lm + 1)}-01`;
-      dateTo   = iso(new Date(ly, lm + 1, 0));
-    } else if (type === 'last3') {
-      dateFrom = iso(new Date(y, m - 2, 1));
-      dateTo   = iso(new Date(y, m + 1, 0));
-    } else {
-      dateFrom = `${y}-01-01`;
-      dateTo   = `${y}-12-31`;
-    }
-    this.update({ dateFrom, dateTo });
+  toggleExcludedVisibility(): void {
+    this.update({ showExcluded: !this.filters().showExcluded });
   }
 }

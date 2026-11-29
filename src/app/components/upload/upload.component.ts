@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CsvService } from '../../services/csv.service';
+import { StatementParserService } from '../../services/statement-parser.service';
 import { AppStateService } from '../../services/app-state.service';
 import { UiService } from '../../services/ui.service';
+
 
 type UploadState = 'idle' | 'dragging' | 'parsing' | 'error' | 'success';
 
@@ -34,7 +35,7 @@ type UploadState = 'idle' | 'dragging' | 'parsing' | 'error' | 'success';
         <input
           #fileInput
           type="file"
-          accept=".csv"
+          accept=".csv,.xlsx,.xls,.xlsm"
           style="display:none"
           (change)="onFileSelect($event)"
         />
@@ -180,7 +181,7 @@ type UploadState = 'idle' | 'dragging' | 'parsing' | 'error' | 'success';
 export class UploadComponent {
   @Output() uploaded = new EventEmitter<void>();
 
-  private csvSvc  = inject(CsvService);
+  private parser  = inject(StatementParserService);
   private appState = inject(AppStateService);
   ui              = inject(UiService);
 
@@ -217,8 +218,16 @@ export class UploadComponent {
     input.value = '';
   }
 
-  private processFile(file: File): void {
-    if (!file.name.toLowerCase().endsWith('.csv')) {
+  private async processFile(file: File): Promise<void> {
+    const name = file.name.toLowerCase();
+    const supported =
+      name.endsWith('.csv') ||
+      name.endsWith('.txt') ||
+      name.endsWith('.xlsx') ||
+      name.endsWith('.xls') ||
+      name.endsWith('.xlsm');
+
+    if (!supported) {
       this.state.set('error');
       this.errorMsg.set(this.ui.t('upload.wrong_format'));
       return;
@@ -226,19 +235,15 @@ export class UploadComponent {
 
     this.state.set('parsing');
 
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const txns = this.csvSvc.parse(ev.target?.result as string);
-        this.appState.loadTransactions(txns);
-        this.successMsg.set(`✓ ${txns.length} ${this.ui.t('section.loaded')}`);
-        this.state.set('success');
-        setTimeout(() => this.uploaded.emit(), 800);
-      } catch (err: unknown) {
-        this.state.set('error');
-        this.errorMsg.set(err instanceof Error ? err.message : 'Errore sconosciuto.');
-      }
-    };
-    reader.readAsText(file, 'utf-8');
+    try {
+      const txns = await this.parser.parseFile(file);
+      this.appState.loadTransactions(txns);
+      this.successMsg.set(`✓ ${txns.length} ${this.ui.t('section.loaded')}`);
+      this.state.set('success');
+      setTimeout(() => this.uploaded.emit(), 800);
+    } catch (err: unknown) {
+      this.state.set('error');
+      this.errorMsg.set(err instanceof Error ? err.message : 'Errore sconosciuto.');
+    }
   }
 }

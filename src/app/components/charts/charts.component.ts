@@ -15,6 +15,8 @@ import { Chart, registerables } from 'chart.js';
 import { AppStateService } from '../../services/app-state.service';
 import { UiService } from '../../services/ui.service';
 import { MonthlyData } from '../../models/transaction.model';
+import { parseLocalDate, shortDateLabel } from '../../utils/date.utils';
+
 
 Chart.register(...registerables);
 
@@ -217,7 +219,7 @@ export class ChartsComponent implements AfterViewInit, OnDestroy {
     return new Chart(this.areaCanvas.nativeElement, {
       type: 'line',
       data: {
-        labels:   sampled.map((d) => d.date),
+        labels:   sampled.map((d) => this.formatDay(d.date)),
         datasets: [{
           label:           this.ui.t('chart.balance'),
           data:            sampled.map((d) => d.balance),
@@ -231,11 +233,17 @@ export class ChartsComponent implements AfterViewInit, OnDestroy {
         interaction: { mode: 'index', intersect: false },
         plugins: { legend: this.legendOpts(th), tooltip: this.tooltipOpts(th) },
         scales: {
-          x: { ...this.scaleOpts(th).x, ticks: { ...(this.scaleOpts(th).x as {ticks: object}).ticks, maxTicksLimit: 8, maxRotation: 0 } },
+          x: { ...this.scaleOpts(th).x, ticks: { ...(this.scaleOpts(th).x as {ticks: object}).ticks, maxTicksLimit: 8, maxRotation: 0, autoSkip: true } },
           y: this.scaleOpts(th).y,
         },
       },
     });
+  }
+
+  /** YYYY-MM-DD → short localised label */
+  private formatDay(iso: string): string {
+    const d = parseLocalDate(iso);
+    return d ? shortDateLabel(d, this.ui.lang()) : iso;
   }
 
   private buildPie(cats: { category: string; amount: number; color: string }[], th: ChartTheme): Chart {
@@ -311,7 +319,13 @@ export class ChartsComponent implements AfterViewInit, OnDestroy {
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private scaleOpts(th: ChartTheme): any {
-    const ticks = { color: th.tickColor, font: { family: 'Inter', size: 11 } };
+    const ticks = {
+      color: th.tickColor,
+      font: { family: 'Inter', size: 11 },
+      maxTicksLimit: 12,
+      autoSkip: true,
+      maxRotation: 0,
+    };
     const grid  = { color: th.gridColor };
     return {
       x: { ticks, grid },
@@ -344,7 +358,7 @@ export class ChartsComponent implements AfterViewInit, OnDestroy {
     if (this.areaChart) {
       const step    = Math.max(1, Math.floor(cumul.length / 60));
       const sampled = cumul.filter((_, i) => i % step === 0 || i === cumul.length - 1);
-      this.areaChart.data.labels          = sampled.map((d) => d.date);
+      this.areaChart.data.labels          = sampled.map((d) => this.formatDay(d.date));
       this.areaChart.data.datasets[0].data = sampled.map((d) => d.balance);
       this.areaChart.update('none');
     }

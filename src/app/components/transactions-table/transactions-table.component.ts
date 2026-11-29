@@ -38,6 +38,7 @@ const PAGE_SIZES = [25, 50, 100];
         <table class="txn-table">
           <thead>
             <tr>
+              <th class="col-check" [title]="ui.t('table.exclude')">✓</th>
               @for (col of columns(); track col.field) {
                 <th
                   [class.sortable]="col.sortable"
@@ -58,13 +59,29 @@ const PAGE_SIZES = [25, 50, 100];
           <tbody>
             @if (pagedTransactions().length === 0) {
               <tr>
-                <td colspan="5" class="empty-row">{{ ui.t('table.no_results') }}</td>
+                <td colspan="6" class="empty-row">{{ ui.t('table.no_results') }}</td>
               </tr>
             }
             @for (txn of pagedTransactions(); track txn.id) {
-              <tr class="txn-row" [class.editing]="editingId() === txn.id">
+              <tr class="txn-row" [class.editing]="editingId() === txn.id" [class.excluded]="txn.excluded">
+                <!-- Includi / escludi -->
+                <td class="col-check">
+                  <input
+                    type="checkbox"
+                    class="exclude-check"
+                    [checked]="!txn.excluded"
+                    (change)="state.toggleExcluded(txn.id)"
+                    [title]="ui.t('table.exclude')"
+                  />
+                </td>
+
                 <!-- Data -->
-                <td class="col-date">{{ formatDate(txn.date) }}</td>
+                <td class="col-date">
+                  {{ formatDate(txn.date) }}
+                  @if (txn.excluded) {
+                    <span class="excluded-badge">{{ ui.t('table.excluded') }}</span>
+                  }
+                </td>
 
                 <!-- Descrizione -->
                 <td class="col-desc">
@@ -198,9 +215,52 @@ const PAGE_SIZES = [25, 50, 100];
         &:last-child { border-bottom: none; }
         &:hover      { background: var(--bg-card-hover); }
         &.editing    { background: var(--accent-glow); }
+
+        /* Temporarily excluded from every report */
+        &.excluded {
+          background: repeating-linear-gradient(
+            135deg,
+            transparent,
+            transparent 6px,
+            rgba(148, 163, 184, 0.07) 6px,
+            rgba(148, 163, 184, 0.07) 12px
+          );
+        }
+
+        &.excluded td { color: var(--text-muted); }
       }
 
       td { padding: 12px 16px; vertical-align: middle; }
+    }
+
+    .col-check {
+      width: 42px;
+      min-width: 42px;
+      text-align: center;
+      padding-left: 12px !important;
+      padding-right: 0 !important;
+    }
+
+    .exclude-check {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .excluded-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 100px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--red);
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      vertical-align: middle;
     }
 
     .col-date   { white-space: nowrap; color: var(--text-secondary); font-size: 12px; min-width: 90px; }

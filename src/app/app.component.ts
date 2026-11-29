@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AppStateService, formatEur } from './services/app-state.service';
-import { CsvService } from './services/csv.service';
+import { StatementParserService } from './services/statement-parser.service';
 import { UiService } from './services/ui.service';
 import { UploadComponent } from './components/upload/upload.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
@@ -9,6 +9,7 @@ import { ChartsComponent } from './components/charts/charts.component';
 import { FiltersComponent } from './components/filters/filters.component';
 import { TransactionsTableComponent } from './components/transactions-table/transactions-table.component';
 import { InsightsComponent } from './components/insights/insights.component';
+import { PeriodFilterComponent } from './components/period-filter/period-filter.component';
 
 type Section = 'overview' | 'charts' | 'transactions';
 
@@ -23,7 +24,9 @@ type Section = 'overview' | 'charts' | 'transactions';
     FiltersComponent,
     TransactionsTableComponent,
     InsightsComponent,
+    PeriodFilterComponent,
   ],
+
   template: `
     <!-- ── Upload screen ───────────────────────────────────────────────────── -->
     @if (!hasData()) {
@@ -84,7 +87,7 @@ type Section = 'overview' | 'charts' | 'transactions';
                     {{ formatEur(state.manualBalance()!) }}
                   </span>
                 } @else {
-                  <span class="balance-value muted">{{ formatEur(state.dashboardStats().totalBalance) }}</span>
+                  <span class="balance-value muted">{{ formatEur(state.closingBalance()) }}</span>
                   <span class="balance-sublabel">{{ ui.t('stat.csv_net') }}</span>
                 }
               </div>
@@ -122,6 +125,13 @@ type Section = 'overview' | 'charts' | 'transactions';
               <button class="btn btn--ghost btn--sm" (click)="state.exportJson()">
                 📤 {{ ui.t('action.export') }}
               </button>
+              <button
+                class="btn btn--ghost btn--sm"
+                (click)="dedupe()"
+                [title]="ui.t('action.dedupe_hint')"
+              >
+                🧹 {{ ui.t('action.dedupe') }}
+              </button>
               <button class="btn btn--danger btn--sm" (click)="clearData()">
                 🗑️ {{ ui.t('action.clear') }}
               </button>
@@ -132,10 +142,15 @@ type Section = 'overview' | 'charts' | 'transactions';
           <input
             #addMoreInput
             type="file"
-            accept=".csv"
+            accept=".csv,.xlsx,.xls,.xlsm"
             style="display:none"
             (change)="onAddMore($event)"
           />
+
+          <!-- Global period selector (applies to every section) -->
+          <div class="period-slot">
+            <app-period-filter />
+          </div>
 
           <!-- Content -->
           <div class="content-area">
@@ -359,6 +374,11 @@ type Section = 'overview' | 'charts' | 'transactions';
     }
 
     /* ── Content ──────────────────────────────────────────────────────────── */
+    .period-slot {
+      padding: 20px 28px 0;
+      @media (max-width: 768px) { padding: 12px 16px 0; }
+    }
+
     .content-area {
       flex: 1;
       padding: 28px 28px;
@@ -378,7 +398,7 @@ type Section = 'overview' | 'charts' | 'transactions';
 })
 export class AppComponent implements OnInit {
   state   = inject(AppStateService);
-  csvSvc  = inject(CsvService);
+  parser  = inject(StatementParserService);
   ui      = inject(UiService);
 
   readonly formatEur = formatEur;
@@ -413,22 +433,33 @@ export class AppComponent implements OnInit {
     if (confirm(msg)) this.state.clearAll();
   }
 
-  onAddMore(e: Event): void {
+  /** Repair duplicated rows (also fixes data saved by older app versions) */
+  dedupe(): void {
+    const removed = this.state.removeDuplicates();
+    alert(
+      removed > 0
+        ? `✓ ${removed} ${this.ui.t('app.dedupe_removed')}`
+        : this.ui.t('app.dedupe_none')
+    );
+  }
+
+  async onAddMore(e: Event): Promise<void> {
     const input = e.target as HTMLInputElement;
     const file  = input.files?.[0];
     if (!file) return;
 
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      try {
-        const txns = this.csvSvc.parse(ev.target?.result as string);
-        this.state.mergeTransactions(txns);
-        alert(`✓ ${txns.length} ${this.ui.t('app.merge_success')}`);
-      } catch (err: unknown) {
-        alert(this.ui.t('app.merge_error') + (err instanceof Error ? err.message : ''));
-      }
-    };
-    reader.readAsText(file, 'utf-8');
-    input.value = '';
+    try {
+      const txns = await this.parser.parseFile(file);
+      const { added, duplicates } = this.state.mergeTransactions(txns);
+      const parts: string[] = [
+        `✓ ${added} ${this.ui.t('app.merge_new')}`,
+      ];
+      if (duplicates > 0) parts.push(`${duplicates} ${this.ui.t('app.merge_dup')}`);
+      alert(parts.join(' · '));
+    } catch (err: unknown) {
+      alert(this.ui.t('app.merge_error') + (err instanceof Error ? err.message : ''));
+    } finally {
+      input.value = '';
+    }
   }
 }

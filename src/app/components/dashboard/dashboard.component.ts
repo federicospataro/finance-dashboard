@@ -14,7 +14,8 @@ import { UiService } from '../../services/ui.service';
         <div>
           <h2>{{ ui.t('section.overview') }}</h2>
           <p class="section-subtitle">
-            {{ state.transactions().length }} {{ ui.t('section.loaded') }}
+            {{ state.analyticsTransactions().length }} {{ ui.t('stat.active_txns') }}
+            @if (state.periodLabel()) { · {{ state.periodLabel() }} }
           </p>
         </div>
       </div>
@@ -41,10 +42,28 @@ import { UiService } from '../../services/ui.service';
                 <span class="not-set">{{ ui.t('stat.not_set') }}</span>
               }
             </div>
-            <div class="stat-change neutral">
-              <span>{{ formatEur(state.dashboardStats().totalBalance, true) }}</span>
-              <span class="change-label">{{ ui.t('stat.csv_net') }}</span>
-            </div>
+
+            @if (state.manualBalance() !== null) {
+              <div class="stat-change neutral">
+                <span class="change-label">{{ ui.t('stat.entered_on') }}</span>
+                <span>{{ state.balanceDateLabel() }}</span>
+              </div>
+              <div class="balance-lines">
+                <div class="balance-line">
+                  <span class="line-label">{{ ui.t('stat.start_balance') }}</span>
+                  <span class="line-value">{{ formatEur(state.startingBalance()) }}</span>
+                </div>
+                <div class="balance-line">
+                  <span class="line-label">{{ ui.t('stat.end_balance') }}</span>
+                  <span class="line-value">{{ formatEur(state.closingBalance()) }}</span>
+                </div>
+              </div>
+            } @else {
+              <div class="stat-change neutral">
+                <span class="change-label">{{ ui.t('stat.csv_net') }}:</span>
+                <span>{{ formatEur(state.closingBalance(), true) }}</span>
+              </div>
+            }
           } @else {
             <!-- Edit mode -->
             <div class="balance-edit">
@@ -81,9 +100,9 @@ import { UiService } from '../../services/ui.service';
             <span class="stat-label">{{ ui.t('stat.total_income') }}</span>
           </div>
           <div class="stat-value">{{ formatEur(state.dashboardStats().totalIncome) }}</div>
-          <!-- Subtext: current month value + arrow vs previous month -->
+          <!-- Subtext: reference month value + arrow vs previous month -->
           <div class="stat-change" [class.positive]="incomeChange() >= 0" [class.negative]="incomeChange() < 0">
-            <span class="change-label">{{ ui.t('stat.this_month') }}:</span>
+            <span class="change-label">{{ state.referenceMonthLabel() }}:</span>
             <span>{{ formatEur(state.dashboardStats().currentMonthIncome) }}</span>
             @if (state.dashboardStats().previousMonthIncome !== 0) {
               <span class="change-pct">
@@ -101,7 +120,7 @@ import { UiService } from '../../services/ui.service';
           </div>
           <div class="stat-value">{{ formatEur(Math.abs(state.dashboardStats().totalExpenses)) }}</div>
           <div class="stat-change" [class.positive]="expenseChange() <= 0" [class.negative]="expenseChange() > 0">
-            <span class="change-label">{{ ui.t('stat.this_month') }}:</span>
+            <span class="change-label">{{ state.referenceMonthLabel() }}:</span>
             <span>{{ formatEur(Math.abs(state.dashboardStats().currentMonthExpenses)) }}</span>
             @if (state.dashboardStats().previousMonthExpenses !== 0) {
               <span class="change-pct">
@@ -122,6 +141,7 @@ import { UiService } from '../../services/ui.service';
           </div>
           <div class="stat-change neutral">
             <span class="change-label">{{ state.dashboardStats().transactionCount }} {{ ui.t('stat.transactions') }}</span>
+            <span class="change-label">· {{ state.periodLabel() }}</span>
           </div>
         </div>
 
@@ -204,6 +224,25 @@ import { UiService } from '../../services/ui.service';
       font-weight: 500;
       color: var(--text-muted);
     }
+
+    .balance-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 12px;
+    }
+
+    .balance-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .line-label { font-weight: 400; }
+    .line-value { font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 
     .stat-change {
       display: flex;
