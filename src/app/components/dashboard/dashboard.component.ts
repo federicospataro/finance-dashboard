@@ -27,6 +27,9 @@ import { UiService } from '../../services/ui.service';
           <div class="stat-top">
             <span class="stat-icon">🏦</span>
             <span class="stat-label">{{ ui.t('stat.actual_balance') }}</span>
+            @if (state.balanceAdjustment() !== 0) {
+              <span class="sim-badge">{{ ui.t('stat.simulated') }}</span>
+            }
           </div>
 
           @if (!editingBalance()) {
@@ -37,31 +40,51 @@ import { UiService } from '../../services/ui.service';
               [title]="ui.t('stat.balance_hint')"
             >
               @if (state.manualBalance() !== null) {
-                {{ formatEur(state.manualBalance()!) }}
+                {{ formatEur(state.currentBalance()) }}
               } @else {
                 <span class="not-set">{{ ui.t('stat.not_set') }}</span>
               }
             </div>
 
             @if (state.manualBalance() !== null) {
-              <div class="stat-change neutral">
-                <span class="change-label">{{ ui.t('stat.entered_on') }}</span>
-                <span>{{ state.balanceDateLabel() }}</span>
-              </div>
               <div class="balance-lines">
+                <div class="balance-line">
+                  <span class="line-label">
+                    {{ ui.t('stat.real_balance') }}
+                    @if (state.balanceDateLabel()) { ({{ ui.t('stat.entered_on') }} {{ state.balanceDateLabel() }}) }
+                  </span>
+                  <span class="line-value">{{ formatEur(state.manualBalance()!) }}</span>
+                </div>
+
+                @if (state.balanceAdjustment() !== 0) {
+                  <div class="balance-line adjustment">
+                    <span class="line-label">
+                      🚫 {{ ui.t('stat.excluded_effect') }} ({{ state.excludedCount() }})
+                    </span>
+                    <span
+                      class="line-value"
+                      [class.positive]="state.balanceAdjustment() > 0"
+                      [class.negative]="state.balanceAdjustment() < 0"
+                    >{{ formatEur(state.balanceAdjustment(), true) }}</span>
+                  </div>
+                }
+
                 <div class="balance-line">
                   <span class="line-label">{{ ui.t('stat.start_balance') }}</span>
                   <span class="line-value">{{ formatEur(state.startingBalance()) }}</span>
                 </div>
-                <div class="balance-line">
-                  <span class="line-label">{{ ui.t('stat.end_balance') }}</span>
-                  <span class="line-value">{{ formatEur(state.closingBalance()) }}</span>
-                </div>
+
+                @if (state.hasCustomPeriod()) {
+                  <div class="balance-line">
+                    <span class="line-label">{{ ui.t('stat.end_balance') }}</span>
+                    <span class="line-value">{{ formatEur(state.closingBalance()) }}</span>
+                  </div>
+                }
               </div>
             } @else {
               <div class="stat-change neutral">
                 <span class="change-label">{{ ui.t('stat.csv_net') }}:</span>
-                <span>{{ formatEur(state.closingBalance(), true) }}</span>
+                <span>{{ formatEur(state.currentBalance(), true) }}</span>
               </div>
             }
           } @else {
@@ -243,6 +266,29 @@ import { UiService } from '../../services/ui.service';
 
     .line-label { font-weight: 400; }
     .line-value { font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+    .balance-line.adjustment {
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+      margin-top: 2px;
+
+      .line-label  { color: var(--text-secondary); }
+      .line-value.positive { color: var(--green); }
+      .line-value.negative { color: var(--red); }
+    }
+
+    .sim-badge {
+      margin-left: auto;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-glow);
+      border: 1px solid var(--accent);
+      border-radius: 100px;
+      padding: 2px 7px;
+    }
 
     .stat-change {
       display: flex;

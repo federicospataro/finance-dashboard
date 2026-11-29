@@ -83,11 +83,17 @@ type Section = 'overview' | 'charts' | 'transactions';
               <div class="balance-pill">
                 <span class="balance-label">{{ ui.t('stat.actual_balance') }}</span>
                 @if (state.manualBalance() !== null) {
-                  <span class="balance-value" [class.positive]="state.manualBalance()! >= 0" [class.negative]="state.manualBalance()! < 0">
-                    {{ formatEur(state.manualBalance()!) }}
+                  <span class="balance-value" [class.positive]="state.currentBalance() >= 0" [class.negative]="state.currentBalance() < 0">
+                    {{ formatEur(state.currentBalance()) }}
                   </span>
+                  @if (state.balanceAdjustment() !== 0) {
+                    <span class="balance-sublabel">
+                      {{ ui.t('stat.excluded_effect') }}:
+                      {{ formatEur(state.balanceAdjustment(), true) }}
+                    </span>
+                  }
                 } @else {
-                  <span class="balance-value muted">{{ formatEur(state.closingBalance()) }}</span>
+                  <span class="balance-value muted">{{ formatEur(state.currentBalance()) }}</span>
                   <span class="balance-sublabel">{{ ui.t('stat.csv_net') }}</span>
                 }
               </div>

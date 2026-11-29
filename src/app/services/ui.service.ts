@@ -43,7 +43,10 @@ const it: Record<string, string> = {
   'stat.csv_net':         'variazione del periodo',
   'stat.start_balance':   'Saldo iniziale stimato',
   'stat.end_balance':     'Saldo a fine periodo',
-  'stat.entered_on':      'saldo reale al',
+  'stat.entered_on':      'al',
+  'stat.real_balance':    'saldo reale',
+  'stat.excluded_effect': 'effetto escluse',
+  'stat.simulated':       'simulato',
   'stat.active_txns':     'transazioni considerate',
 
   // Section labels
@@ -185,7 +188,10 @@ const en: Record<string, string> = {
   'stat.csv_net':         'change in period',
   'stat.start_balance':   'Estimated starting balance',
   'stat.end_balance':     'Balance at period end',
-  'stat.entered_on':      'real balance on',
+  'stat.entered_on':      'on',
+  'stat.real_balance':    'real balance',
+  'stat.excluded_effect': 'excluded effect',
+  'stat.simulated':       'simulated',
   'stat.active_txns':     'transactions included',
 
   'section.overview': 'Overview',

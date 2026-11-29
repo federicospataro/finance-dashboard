@@ -203,11 +203,23 @@ export class AppStateService {
     this.activeTransactions().reduce((sum, t) => sum + t.amount, 0)
   );
 
+  /** Net movement of every loaded transaction (excluded included) */
+  readonly allTransactionsNet = computed<number>(() =>
+    this._transactions().reduce((sum, t) => sum + t.amount, 0)
+  );
+
   /**
    * Balance implied at the very beginning of the loaded history.
+   *
    * The manual balance is the *real* balance on `balanceDate`; everything
-   * before that day is derived backwards, so transactions added later simply
-   * move the end of the curve instead of corrupting the anchor.
+   * before that day is derived backwards.
+   *
+   * IMPORTANT: this uses ALL transactions (excluded ones included), because
+   * the starting balance is a fact. Excluding a transaction therefore moves
+   * the *end* of the curve (see `currentBalance`), never the anchor — toggling
+   * the checkbox is a temporary "what if" and gives back the original values
+   * as soon as the transaction is re-included.
+   *
    * 0 when no manual balance is set (all balance values are then relative).
    */
   readonly startingBalance = computed<number>(() => {
@@ -216,12 +228,30 @@ export class AppStateService {
 
     const anchor = this._balanceDate();
     const net = anchor
-      ? this.activeTransactions()
+      ? this._transactions()
           .filter((t) => toLocalISODate(t.date) <= anchor)
           .reduce((sum, t) => sum + t.amount, 0)
-      : this.totalNet();
+      : this.allTransactionsNet();
 
     return manual - net;
+  });
+
+  /**
+   * Balance at the end of the loaded data ("now").
+   * Follows the exclusions: excluding an expense raises it, excluding an
+   * income lowers it. With no exclusions it equals the manual balance.
+   */
+  readonly currentBalance = computed<number>(() =>
+    this.startingBalance() + this.totalNet()
+  );
+
+  /**
+   * How far the simulated balance moved from the real balance entered by the
+   * user (0 when nothing is excluded).
+   */
+  readonly balanceAdjustment = computed<number>(() => {
+    const manual = this._manualBalance();
+    return manual === null ? 0 : this.currentBalance() - manual;
   });
 
   /** Balance at the end of the selected period */
@@ -371,7 +401,7 @@ export class AppStateService {
     const totalOut = sumOut(txns);
 
     return {
-      totalBalance:          this.closingBalance(),
+      totalBalance:          this.currentBalance(),
       totalIncome:           totalIn,
       totalExpenses:         totalOut,
       netSavings:            totalIn + totalOut,
