@@ -283,8 +283,8 @@ import { RecurringItem } from '../../services/recurring-analyzer';
       border-radius: 100px;
       padding: 2px 8px;
 
-      &--warn { color: #f59e0b; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); }
-      &--off  { color: var(--text-muted); background: var(--bg-input); border: 1px solid var(--border); }
+      &.tag--warn { color: #f59e0b; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); }
+      &.tag--off  { color: var(--text-muted); background: var(--bg-input); border: 1px solid var(--border); }
     }
 
     .rec-meta { font-size: 12px; color: var(--text-muted); }
