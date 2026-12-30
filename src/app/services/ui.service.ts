@@ -8,11 +8,15 @@ const it: Record<string, string> = {
   // Nav
   'nav.overview':     'Panoramica',
   'nav.charts':       'Grafici',
+  'nav.recurring':    'Ricorrenti',
   'nav.transactions': 'Transazioni',
 
   // Topbar actions
   'action.add_csv': 'Aggiungi file',
   'action.export':  'Esporta JSON',
+  'action.export_csv': 'Esporta CSV',
+  'action.export_csv_hint': 'Esporta tutte le transazioni in CSV: puoi reimportarlo in questa app per riavere tutto',
+  'action.export_json_hint': 'Esporta tutte le transazioni in JSON',
   'action.clear':   'Cancella tutto',
   'action.dedupe':  'Duplicati',
   'action.dedupe_hint': 'Controlla e rimuovi le transazioni duplicate',
@@ -81,6 +85,25 @@ const it: Record<string, string> = {
   'chart.expenses':            'Uscite',
   'chart.balance':             'Saldo',
   'chart.net':                 'Netto',
+
+  // Recurring monthly expenses
+  'recurring.title':            'Spese ricorrenti mensili',
+  'recurring.subtitle':         'Uscite che si ripetono ogni mese con regolarità',
+  'recurring.note':             'Analisi su tutte le uscite non escluse, indipendentemente dal periodo selezionato. Le serie con pochi dati non entrano nei totali.',
+  'recurring.monthly_expenses': 'Spese fisse mensili',
+  'recurring.yearly_expenses':  'Spese fisse annue',
+  'recurring.found':            'Ricorrenze mensili',
+  'recurring.per_month':        'al mese',
+  'recurring.series':           'serie ricorrenti',
+  'recurring.uncertain':        'da verificare',
+  'recurring.empty':            'Nessuna spesa ricorrente mensile trovata.',
+  'recurring.occurrences':      'occorrenze',
+  'recurring.next':             'prossima',
+  'recurring.stopped':          'terminata',
+  'recurring.to_verify':        'da verificare',
+  'recurring.list_title':       'Dettaglio mensile',
+  'recurring.every_about':      'circa ogni',
+  'recurring.days':             'giorni',
 
   // Filters
   'filter.title':             'Filtri',
@@ -156,10 +179,14 @@ const it: Record<string, string> = {
 const en: Record<string, string> = {
   'nav.overview':     'Overview',
   'nav.charts':       'Charts',
+  'nav.recurring':    'Recurring',
   'nav.transactions': 'Transactions',
 
   'action.add_csv': 'Add file',
   'action.export':  'Export JSON',
+  'action.export_csv': 'Export CSV',
+  'action.export_csv_hint': 'Export every transaction as CSV: import it back into this app to restore everything',
+  'action.export_json_hint': 'Export every transaction as JSON',
   'action.clear':   'Clear all',
   'action.dedupe':  'Duplicates',
   'action.dedupe_hint': 'Check and remove duplicated transactions',
@@ -223,6 +250,25 @@ const en: Record<string, string> = {
   'chart.expenses':            'Expenses',
   'chart.balance':             'Balance',
   'chart.net':                 'Net',
+
+  // Recurring monthly expenses
+  'recurring.title':            'Monthly recurring expenses',
+  'recurring.subtitle':         'Outgoing payments that repeat every month',
+  'recurring.note':             'Analysis on all non-excluded expenses, regardless of the selected period. Series with too little data are not included in the totals.',
+  'recurring.monthly_expenses': 'Fixed monthly expenses',
+  'recurring.yearly_expenses':  'Fixed yearly expenses',
+  'recurring.found':            'Monthly recurrences',
+  'recurring.per_month':        'per month',
+  'recurring.series':           'recurring series',
+  'recurring.uncertain':        'to verify',
+  'recurring.empty':            'No monthly recurring expenses found.',
+  'recurring.occurrences':      'occurrences',
+  'recurring.next':             'next',
+  'recurring.stopped':          'stopped',
+  'recurring.to_verify':        'to verify',
+  'recurring.list_title':       'Monthly detail',
+  'recurring.every_about':      'every ~',
+  'recurring.days':             'days',
 
   'filter.title':             'Filters',
   'filter.reset':             'Reset',

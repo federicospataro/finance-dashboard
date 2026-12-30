@@ -12,7 +12,13 @@ import {
   defaultPeriod,
 } from '../models/transaction.model';
 import { getCategoryColor } from './categorization.service';
-import { transactionHash } from './statement-mapper';
+import { toStatementCsv, transactionHash } from './statement-mapper';
+import {
+  RecurringItem,
+  RecurringSummary,
+  detectRecurring,
+  summarizeRecurring,
+} from './recurring-analyzer';
 import { UiService } from './ui.service';
 import {
   dayLabel,
@@ -375,6 +381,21 @@ export class AppStateService {
       }));
   });
 
+  // ── Recurring monthly expenses ────────────────────────────────────────────
+
+  /**
+   * Monthly recurring EXPENSES (subscriptions, bills, rent…) across ALL
+   * non-excluded transactions: recurrence can only be detected on the full
+   * history, so the global period filter does not apply here.
+   */
+  readonly recurringItems = computed<RecurringItem[]>(() =>
+    detectRecurring(this.activeTransactions())
+  );
+
+  readonly recurringSummary = computed<RecurringSummary>(() =>
+    summarizeRecurring(this.recurringItems())
+  );
+
   // ── Dashboard stats ───────────────────────────────────────────────────────
 
   readonly dashboardStats = computed<DashboardStats>(() => {
@@ -699,7 +720,25 @@ export class AppStateService {
       href: url,
       download: `transazioni_${toLocalISODate(new Date())}.json`,
     }).click();
-    URL.revokeObjectURL(url);
+    // Revoke later: revoking synchronously can cancel the download in some browsers
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  /**
+   * Export every transaction as CSV.
+   * The file can be imported again by this app and restores the full dataset
+   * (categories, original categories and the excluded flag included).
+   */
+  exportCsv(): void {
+    const csv = toStatementCsv(this._transactions());
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    Object.assign(document.createElement('a'), {
+      href: url,
+      download: `transazioni_${toLocalISODate(new Date())}.csv`,
+    }).click();
+    // Revoke later: revoking synchronously can cancel the download in some browsers
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
   hydrateFromStorage(): void {

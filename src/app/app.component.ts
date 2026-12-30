@@ -10,8 +10,9 @@ import { FiltersComponent } from './components/filters/filters.component';
 import { TransactionsTableComponent } from './components/transactions-table/transactions-table.component';
 import { InsightsComponent } from './components/insights/insights.component';
 import { PeriodFilterComponent } from './components/period-filter/period-filter.component';
+import { RecurringComponent } from './components/recurring/recurring.component';
 
-type Section = 'overview' | 'charts' | 'transactions';
+type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
 
 @Component({
   selector: 'app-root',
@@ -25,6 +26,7 @@ type Section = 'overview' | 'charts' | 'transactions';
     TransactionsTableComponent,
     InsightsComponent,
     PeriodFilterComponent,
+    RecurringComponent,
   ],
 
   template: `
@@ -128,8 +130,19 @@ type Section = 'overview' | 'charts' | 'transactions';
               <button class="btn btn--ghost btn--sm" (click)="addMoreInput.click()">
                 ➕ {{ ui.t('action.add_csv') }}
               </button>
-              <button class="btn btn--ghost btn--sm" (click)="state.exportJson()">
-                📤 {{ ui.t('action.export') }}
+              <button
+                class="btn btn--ghost btn--sm"
+                (click)="state.exportCsv()"
+                [title]="ui.t('action.export_csv_hint')"
+              >
+                ⬇️ {{ ui.t('action.export_csv') }}
+              </button>
+              <button
+                class="btn btn--ghost btn--sm"
+                (click)="state.exportJson()"
+                [title]="ui.t('action.export_json_hint')"
+              >
+                ⬇️ {{ ui.t('action.export') }}
               </button>
               <button
                 class="btn btn--ghost btn--sm"
@@ -167,6 +180,9 @@ type Section = 'overview' | 'charts' | 'transactions';
             }
             @if (section() === 'charts') {
               <app-charts />
+            }
+            @if (section() === 'recurring') {
+              <app-recurring />
             }
             @if (section() === 'transactions') {
               <app-filters />
@@ -417,6 +433,7 @@ export class AppComponent implements OnInit {
   readonly navItems: { id: Section; icon: string; labelKey: string }[] = [
     { id: 'overview',      icon: '🏠', labelKey: 'nav.overview' },
     { id: 'charts',        icon: '📊', labelKey: 'nav.charts' },
+    { id: 'recurring',     icon: '🔁', labelKey: 'nav.recurring' },
     { id: 'transactions',  icon: '📋', labelKey: 'nav.transactions' },
   ];
 

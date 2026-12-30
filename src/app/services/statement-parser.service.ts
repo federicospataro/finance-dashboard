@@ -35,7 +35,10 @@ export class StatementParserService {
 
   /** Parse a raw CSV string */
   parseCsv(content: string): Transaction[] {
-    const result = Papa.parse<string[]>(content, {
+    // Strip the UTF-8 BOM that our own "Esporta CSV" adds for Excel
+    const clean = content.charCodeAt(0) === 0xfeff ? content.slice(1) : content;
+
+    const result = Papa.parse<string[]>(clean, {
       skipEmptyLines: 'greedy',
     });
 

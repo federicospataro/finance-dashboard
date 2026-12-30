@@ -127,6 +127,80 @@ export function isHeaderRow(row: Row | undefined): boolean {
   return hasDate && hasAmount;
 }
 
+// ── CSV export (round-trippable) ────────────────────────────────────────────
+
+/**
+ * Columns written by "Esporta CSV". They are the same names the importer
+ * resolves, plus two extra ones so that a re-import restores the data exactly:
+ *   - "Categoria originale" → keeps the bank category even after a manual edit
+ *   - "Escluso"             → keeps the temporary exclusion flag
+ */
+export const EXPORT_COLUMNS = [
+  'Data',
+  'Operazione',
+  'Dettagli',
+  'Conto o carta',
+  'Categoria',
+  'Categoria originale',
+  'Valuta',
+  'Importo',
+  'Escluso',
+];
+
+/** 23/06/2026 – the format used by the bank and understood by the importer */
+function formatDateCell(d: Date): string {
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${mm}/${d.getFullYear()}`;
+}
+
+/** -1.234,56 – Italian format, read back by parseAmountCell() */
+function formatAmountCell(amount: number): string {
+  const [intPart, decPart] = Math.abs(amount).toFixed(2).split('.');
+  const thousands = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${amount < 0 ? '-' : ''}${thousands},${decPart}`;
+}
+
+function csvEscape(value: string, delimiter: string): string {
+  const s = value ?? '';
+  if (s.includes(delimiter) || s.includes('"') || /[\r\n]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
+}
+
+/**
+ * Serialize transactions to CSV text that this app can import again
+ * (lossless: date, description, details, account, category, original
+ * category, currency, amount and excluded flag).
+ */
+export function toStatementCsv(transactions: Transaction[], delimiter = ';'): string {
+  const lines: string[] = [EXPORT_COLUMNS.map((c) => csvEscape(c, delimiter)).join(delimiter)];
+
+  for (const t of transactions) {
+    const cells = [
+      formatDateCell(t.date),
+      t.description,
+      t.details,
+      t.account,
+      t.category,
+      t.originalCategory,
+      t.currency,
+      formatAmountCell(t.amount),
+      t.excluded ? 'SI' : 'NO',
+    ];
+    lines.push(cells.map((c) => csvEscape(c ?? '', delimiter)).join(delimiter));
+  }
+
+  return lines.join('\r\n') + '\r\n';
+}
+
+/** "SI" / "NO" / "true" / "1" → boolean */
+function parseFlag(value: Cell): boolean {
+  const s = norm(value);
+  return s === 'si' || s === 'sì' || s === 's' || s === '1' || s === 'true' || s === 'yes' || s === 'x';
+}
+
 /**
  * Deterministic content hash of a transaction — the canonical identity.
  * Two rows with the same day, amount, operation and details are the *same*
@@ -196,7 +270,11 @@ export function mapStatementRows(rows: Row[], options: MapOptions = {}): Transac
   const iOp       = indexOf('operazione', 'operation');
   const iDetails  = indexOf('dettagli', 'details', 'descrizione');
   const iAccount  = header.findIndex((h) => h.startsWith('conto'));
-  const iCategory = header.findIndex((h) => h.startsWith('categoria'));
+  const iCategory = header.indexOf('categoria') !== -1
+    ? header.indexOf('categoria')
+    : header.findIndex((h) => h.startsWith('categoria') && !h.startsWith('categoria originale'));
+  const iOriginalCategory = header.findIndex((h) => h.startsWith('categoria originale'));
+  const iExcluded = indexOf('escluso', 'excluded');
   const iCurrency = indexOf('valuta', 'currency');
 
   const get = (row: Row, i: number): Cell => (i >= 0 ? row[i] : undefined);
@@ -220,11 +298,20 @@ export function mapStatementRows(rows: Row[], options: MapOptions = {}): Transac
     const currency     = cellText(get(row, iCurrency)) || 'EUR';
     const bankCategory = cellText(get(row, iCategory)) || defaultCategory;
 
-    // Smart categorization only fills the generic bucket
+    // Our own export carries the original bank category: keep both values
+    const originalCategory =
+      iOriginalCategory >= 0 ? cellText(get(row, iOriginalCategory)) || bankCategory : bankCategory;
+
+    // Smart categorization only fills the generic bucket, and never overrides
+    // a category that already comes from a previous export.
     const category =
-      bankCategory === defaultCategory && options.categorize
-        ? options.categorize(description, details) ?? bankCategory
-        : bankCategory;
+      iOriginalCategory >= 0
+        ? bankCategory
+        : bankCategory === defaultCategory && options.categorize
+          ? options.categorize(description, details) ?? bankCategory
+          : bankCategory;
+
+    const excluded = iExcluded >= 0 && parseFlag(get(row, iExcluded));
 
     const id = transactionHash(date, description, details, amount);
 
@@ -239,10 +326,10 @@ export function mapStatementRows(rows: Row[], options: MapOptions = {}): Transac
       details,
       amount,
       category,
-      originalCategory: bankCategory,
+      originalCategory,
       account,
       currency,
-      excluded: false,
+      excluded,
       occurrence: 0,
     });
   }
