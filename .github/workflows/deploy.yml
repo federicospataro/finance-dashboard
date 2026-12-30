@@ -22,7 +22,9 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages
+  # Nome dedicato: NON usare "pages", è il group interno usato da GitHub
+  # Pages per il proprio workflow pages-build-deployment.
+  group: deploy-gh-pages
   cancel-in-progress: true
 
 jobs:
