@@ -88,7 +88,7 @@
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 
 body {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -99,7 +99,24 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overscroll-behavior-x: none;
   transition: background var(--transition), color var(--transition);
+}
+
+/* Niente zoom da doppio tocco / ritardo di 300 ms sui controlli */
+button, a, input, select, textarea, label, .chip, .nav-item, .toggle-btn {
+  touch-action: manipulation;
+}
+
+/*
+ * iOS Safari fa auto-zoom quando si tocca un campo con font < 16px:
+ * su mobile portiamo tutti i campi a 16px così la pagina non si muove
+ * quando si scrive (filtri, date, saldo…).
+ */
+@media (max-width: 768px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ─── Scrollbar ─────────────────────────────────────────────────────────────── */

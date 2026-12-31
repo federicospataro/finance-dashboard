@@ -622,6 +622,13 @@ export class AppComponent implements OnInit, OnDestroy {
   mobileMenu  = signal(false);
   actionsOpen = signal(false);
 
+  /**
+   * iOS Safari ignora `user-scalable=no` in alcuni contesti: blocchiamo il
+   * pinch-zoom con l'evento non standard `gesturestart` (WebKit).
+   * Per riabilitare lo zoom basta rimuovere questo listener.
+   */
+  private readonly blockGesture = (e: Event) => e.preventDefault();
+
   private mediaQuery?: MediaQueryList;
   private readonly onMediaChange = (e: MediaQueryListEvent) => {
     this.isMobile.set(e.matches);
@@ -651,6 +658,9 @@ export class AppComponent implements OnInit, OnDestroy {
     this.isMobile.set(this.mediaQuery.matches);
     this.mediaQuery.addEventListener('change', this.onMediaChange);
 
+    document.addEventListener('gesturestart', this.blockGesture, { passive: false });
+
+
     // Notify when a new version of the PWA has been downloaded
     if (this.swUpdate?.isEnabled) {
       this.swUpdate.versionUpdates.subscribe((event) => {
@@ -667,6 +677,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.mediaQuery?.removeEventListener('change', this.onMediaChange);
+    document.removeEventListener('gesturestart', this.blockGesture);
   }
 
   toggleCollapse(): void { this.collapsed.update((v) => !v); }

@@ -4,7 +4,12 @@
   <meta charset="utf-8">
   <title>FinanceIQ – Resoconti bancari</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!--
+    Zoom bloccato: l'app è pensata per essere usata come app nativa su iPhone.
+    Se in futuro servisse lo zoom (accessibilità), basta togliere
+    "maximum-scale=1, user-scalable=no" da questo tag.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="Dashboard personale per i resoconti bancari: grafici, analisi e spese ricorrenti.">
 
   <!-- Icone -->
