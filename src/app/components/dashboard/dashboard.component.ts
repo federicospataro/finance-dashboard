@@ -326,6 +326,15 @@ import { UiService } from '../../services/ui.service';
       gap: 6px;
       flex-wrap: wrap;
     }
+
+    /* ── Mobile: card più compatte ──────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .stat-card { padding: 16px; }
+      .stat-top { margin-bottom: 10px; }
+      .stat-icon { width: 30px; height: 30px; font-size: 1.05rem; }
+      .stat-value { font-size: 1.45rem; margin-bottom: 8px; }
+      .balance-lines { margin-top: 8px; }
+    }
   `],
 })
 export class DashboardComponent {

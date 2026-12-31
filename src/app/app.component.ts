@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { SwUpdate } from '@angular/service-worker';
 import { CommonModule } from '@angular/common';
 import { AppStateService, formatEur } from './services/app-state.service';
 import { StatementParserService } from './services/statement-parser.service';
@@ -48,18 +49,33 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
     @if (hasData()) {
       <div class="app-shell">
 
+        <!-- Mobile drawer backdrop -->
+        @if (isMobile() && mobileMenu()) {
+          <div class="drawer-backdrop" (click)="mobileMenu.set(false)"></div>
+        }
+
         <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
-        <aside class="sidebar" [class.collapsed]="collapsed()">
+        <aside
+          class="sidebar"
+          [class.collapsed]="collapsed() && !isMobile()"
+          [class.mobile-open]="mobileMenu()"
+        >
           <div class="sidebar-top">
             <div class="logo">
               <span class="logo-icon">💳</span>
-              @if (!collapsed()) {
+              @if (showLabels()) {
                 <span class="logo-text">FinanceIQ</span>
               }
             </div>
-            <button class="collapse-btn" (click)="toggleCollapse()">
-              {{ collapsed() ? '›' : '‹' }}
-            </button>
+            @if (isMobile()) {
+              <button class="collapse-btn" (click)="mobileMenu.set(false)" [attr.aria-label]="ui.t('nav.menu_close')">
+                ✕
+              </button>
+            } @else {
+              <button class="collapse-btn" (click)="toggleCollapse()">
+                {{ collapsed() ? '›' : '‹' }}
+              </button>
+            }
           </div>
 
           <!-- Navigation -->
@@ -68,11 +84,11 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
               <button
                 class="nav-item"
                 [class.active]="section() === item.id"
-                (click)="section.set(item.id)"
+                (click)="goTo(item.id)"
                 [title]="ui.t(item.labelKey)"
               >
                 <span class="nav-icon">{{ item.icon }}</span>
-                @if (!collapsed()) {
+                @if (showLabels()) {
                   <span class="nav-label">{{ ui.t(item.labelKey) }}</span>
                 }
               </button>
@@ -80,7 +96,7 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
           </nav>
 
           <!-- Bottom: balance pill -->
-          @if (!collapsed()) {
+          @if (showLabels()) {
             <div class="sidebar-bottom">
               <div class="balance-pill">
                 <span class="balance-label">{{ ui.t('stat.actual_balance') }}</span>
@@ -108,6 +124,12 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
 
           <!-- Topbar -->
           <header class="topbar">
+            <button
+              class="icon-btn menu-btn"
+              (click)="toggleMobileMenu()"
+              [attr.aria-label]="ui.t('nav.menu')"
+            >☰</button>
+
             <h1 class="page-title">{{ ui.t(currentSection().labelKey) }}</h1>
 
             <div class="topbar-right">
@@ -125,35 +147,49 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
                 {{ ui.t('toggle.lang') }}
               </button>
 
-              <div class="topbar-divider"></div>
+              <!-- Actions: inline on desktop, dropdown on mobile -->
+              <div class="topbar-actions" [class.open]="actionsOpen()">
+                <div class="topbar-divider"></div>
 
-              <button class="btn btn--ghost btn--sm" (click)="addMoreInput.click()">
-                ➕ {{ ui.t('action.add_csv') }}
-              </button>
+                <button class="btn btn--ghost btn--sm" (click)="addMoreInput.click(); closeActions()">
+                  ➕ {{ ui.t('action.add_csv') }}
+                </button>
+                <button
+                  class="btn btn--ghost btn--sm"
+                  (click)="state.exportCsv(); closeActions()"
+                  [title]="ui.t('action.export_csv_hint')"
+                >
+                  ⬇️ {{ ui.t('action.export_csv') }}
+                </button>
+                <button
+                  class="btn btn--ghost btn--sm"
+                  (click)="state.exportJson(); closeActions()"
+                  [title]="ui.t('action.export_json_hint')"
+                >
+                  ⬇️ {{ ui.t('action.export') }}
+                </button>
+                <button
+                  class="btn btn--ghost btn--sm"
+                  (click)="dedupe(); closeActions()"
+                  [title]="ui.t('action.dedupe_hint')"
+                >
+                  🧹 {{ ui.t('action.dedupe') }}
+                </button>
+                <button class="btn btn--danger btn--sm" (click)="clearData(); closeActions()">
+                  🗑️ {{ ui.t('action.clear') }}
+                </button>
+              </div>
+
               <button
-                class="btn btn--ghost btn--sm"
-                (click)="state.exportCsv()"
-                [title]="ui.t('action.export_csv_hint')"
-              >
-                ⬇️ {{ ui.t('action.export_csv') }}
-              </button>
-              <button
-                class="btn btn--ghost btn--sm"
-                (click)="state.exportJson()"
-                [title]="ui.t('action.export_json_hint')"
-              >
-                ⬇️ {{ ui.t('action.export') }}
-              </button>
-              <button
-                class="btn btn--ghost btn--sm"
-                (click)="dedupe()"
-                [title]="ui.t('action.dedupe_hint')"
-              >
-                🧹 {{ ui.t('action.dedupe') }}
-              </button>
-              <button class="btn btn--danger btn--sm" (click)="clearData()">
-                🗑️ {{ ui.t('action.clear') }}
-              </button>
+                class="icon-btn more-btn"
+                (click)="toggleActions()"
+                [class.active]="actionsOpen()"
+                [attr.aria-label]="ui.t('action.more')"
+              >⋯</button>
+
+              @if (actionsOpen()) {
+                <div class="actions-backdrop" (click)="closeActions()"></div>
+              }
             </div>
           </header>
 
@@ -193,6 +229,13 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
           </div>
         </main>
       </div>
+
+      <!-- Nuova versione della PWA pronta -->
+      @if (updateAvailable()) {
+        <button class="update-banner" (click)="reloadForUpdate()">
+          🔄 {{ ui.t('app.update_available') }}
+        </button>
+      }
     }
   `,
   styles: [`
@@ -386,6 +429,7 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
       align-items: center;
       gap: 6px;
       flex-shrink: 0;
+      position: relative;
     }
 
     .topbar-divider {
@@ -393,6 +437,41 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
       height: 20px;
       background: var(--border);
       margin: 0 4px;
+    }
+
+    /* Icon button (hamburger / more) */
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all var(--transition);
+
+      &:hover, &.active { border-color: var(--accent); color: var(--accent); }
+    }
+
+    .menu-btn, .more-btn { display: none; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .actions-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: transparent;
     }
 
     /* ── Content ──────────────────────────────────────────────────────────── */
@@ -413,12 +492,118 @@ type Section = 'overview' | 'charts' | 'recurring' | 'transactions';
 
     /* ── Responsive ───────────────────────────────────────────────────────── */
     @media (max-width: 768px) {
-      .sidebar { display: none; }
-      .topbar  { padding: 10px 16px; }
+      /* Sidebar → off-canvas drawer */
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(82vw, 280px);
+        height: 100%;
+        z-index: 300;
+        transform: translateX(-105%);
+        transition: transform 0.25s ease;
+        box-shadow: 8px 0 30px rgba(2, 6, 23, 0.25);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+
+        &.mobile-open { transform: translateX(0); }
+        &.collapsed    { width: min(82vw, 280px); }
+      }
+
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 290;
+        background: rgba(2, 6, 23, 0.55);
+      }
+
+      .main-area { width: 100%; }
+
+      /* Topbar: hamburger + title + compact buttons */
+      .topbar {
+        padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
+        gap: 8px;
+      }
+
+      .menu-btn { display: inline-flex; }
+
+      .page-title {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.95rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .collapse-btn { width: 28px; height: 28px; }
+
+      .period-slot { padding: 12px 12px 0; }
+
+      .content-area { padding: 12px 12px calc(20px + env(safe-area-inset-bottom)); }
+
+      /* Actions become a dropdown opened by the "⋯" button */
+      .more-btn { display: inline-flex; }
+
+      .topbar-actions {
+        display: none;
+
+        &.open {
+          display: flex;
+          flex-direction: column;
+          align-items: stretch;
+          gap: 6px;
+          position: absolute;
+          top: calc(100% + 8px);
+          right: 0;
+          width: min(300px, calc(100vw - 24px));
+          padding: 8px;
+          background: var(--bg-card);
+          border: 1px solid var(--border);
+          border-radius: var(--radius-md);
+          box-shadow: 0 12px 32px rgba(2, 6, 23, 0.28);
+          z-index: 150;
+
+          .btn {
+            justify-content: flex-start;
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 13px;
+          }
+        }
+      }
+
+      .topbar-divider { display: none; }
+    }
+
+    .update-banner {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 400;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 100px;
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(99, 102, 241, 0.45);
+      cursor: pointer;
+      max-width: calc(100vw - 32px);
+    }
+
+    /* Tablet / small desktop: keep everything reachable */
+    @media (max-width: 1024px) and (min-width: 769px) {
+      .topbar { padding: 12px 18px; gap: 10px; }
+      .topbar-right { gap: 4px; }
+      .period-slot, .content-area { padding-left: 18px; padding-right: 18px; }
     }
   `],
 })
-export class AppComponent implements OnInit {
+export class AppComponent implements OnInit, OnDestroy {
   state   = inject(AppStateService);
   parser  = inject(StatementParserService);
   ui      = inject(UiService);
@@ -428,7 +613,25 @@ export class AppComponent implements OnInit {
   section  = signal<Section>('overview');
   collapsed = signal(false);
 
+  /** Mobile layout (< 768px): sidebar becomes an off-canvas drawer */
+  /** PWA update banner */
+  private readonly swUpdate = inject(SwUpdate, { optional: true });
+  updateAvailable = signal(false);
+
+  isMobile    = signal(false);
+  mobileMenu  = signal(false);
+  actionsOpen = signal(false);
+
+  private mediaQuery?: MediaQueryList;
+  private readonly onMediaChange = (e: MediaQueryListEvent) => {
+    this.isMobile.set(e.matches);
+    if (!e.matches) this.mobileMenu.set(false);
+  };
+
   hasData = computed(() => this.state.transactions().length > 0);
+
+  /** Labels visible: always on mobile, only when not collapsed on desktop */
+  showLabels = computed(() => this.isMobile() || !this.collapsed());
 
   readonly navItems: { id: Section; icon: string; labelKey: string }[] = [
     { id: 'overview',      icon: '🏠', labelKey: 'nav.overview' },
@@ -443,9 +646,49 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     this.state.hydrateFromStorage();
+
+    this.mediaQuery = window.matchMedia('(max-width: 768px)');
+    this.isMobile.set(this.mediaQuery.matches);
+    this.mediaQuery.addEventListener('change', this.onMediaChange);
+
+    // Notify when a new version of the PWA has been downloaded
+    if (this.swUpdate?.isEnabled) {
+      this.swUpdate.versionUpdates.subscribe((event) => {
+        if (event.type === 'VERSION_READY') this.updateAvailable.set(true);
+      });
+    }
+  }
+
+  /** Reload to activate the freshly downloaded version */
+  reloadForUpdate(): void {
+    this.updateAvailable.set(false);
+    document.location.reload();
+  }
+
+  ngOnDestroy(): void {
+    this.mediaQuery?.removeEventListener('change', this.onMediaChange);
   }
 
   toggleCollapse(): void { this.collapsed.update((v) => !v); }
+
+  toggleMobileMenu(): void {
+    this.actionsOpen.set(false);
+    this.mobileMenu.update((v) => !v);
+  }
+
+  toggleActions(): void {
+    this.mobileMenu.set(false);
+    this.actionsOpen.update((v) => !v);
+  }
+
+  closeActions(): void { this.actionsOpen.set(false); }
+
+  /** Navigate and close the mobile drawer */
+  goTo(section: Section): void {
+    this.section.set(section);
+    this.mobileMenu.set(false);
+    this.actionsOpen.set(false);
+  }
 
   onUploaded(): void {
     this.section.set('overview');

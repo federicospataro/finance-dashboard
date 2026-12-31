@@ -9,12 +9,15 @@ const it: Record<string, string> = {
   'nav.overview':     'Panoramica',
   'nav.charts':       'Grafici',
   'nav.recurring':    'Ricorrenti',
+  'nav.menu':         'Menu',
+  'nav.menu_close':   'Chiudi menu',
   'nav.transactions': 'Transazioni',
 
   // Topbar actions
   'action.add_csv': 'Aggiungi file',
   'action.export':  'Esporta JSON',
   'action.export_csv': 'Esporta CSV',
+  'action.more':       'Altre azioni',
   'action.export_csv_hint': 'Esporta tutte le transazioni in CSV: puoi reimportarlo in questa app per riavere tutto',
   'action.export_json_hint': 'Esporta tutte le transazioni in JSON',
   'action.clear':   'Cancella tutto',
@@ -168,6 +171,7 @@ const it: Record<string, string> = {
   'app.merge_dup':     'già presenti',
   'app.merge_error':   'Errore di analisi: ',
   'app.dedupe_removed': 'duplicati rimossi.',
+  'app.update_available': 'Nuova versione disponibile — tocca per aggiornare',
   'app.dedupe_none':    'Nessun duplicato trovato.',
 
   // Theme / language toggle labels
@@ -180,11 +184,14 @@ const en: Record<string, string> = {
   'nav.overview':     'Overview',
   'nav.charts':       'Charts',
   'nav.recurring':    'Recurring',
+  'nav.menu':         'Menu',
+  'nav.menu_close':   'Close menu',
   'nav.transactions': 'Transactions',
 
   'action.add_csv': 'Add file',
   'action.export':  'Export JSON',
   'action.export_csv': 'Export CSV',
+  'action.more':       'More actions',
   'action.export_csv_hint': 'Export every transaction as CSV: import it back into this app to restore everything',
   'action.export_json_hint': 'Export every transaction as JSON',
   'action.clear':   'Clear all',
@@ -330,6 +337,7 @@ const en: Record<string, string> = {
   'app.merge_dup':     'already present',
   'app.merge_error':   'Parse error: ',
   'app.dedupe_removed': 'duplicates removed.',
+  'app.update_available': 'New version available — tap to update',
   'app.dedupe_none':    'No duplicates found.',
 
   'toggle.to_dark':  '🌙 Dark mode',

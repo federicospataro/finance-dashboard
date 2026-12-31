@@ -191,6 +191,38 @@ import { toLocalISODate } from '../../utils/date.utils';
     .period-count strong { color: var(--text-primary); }
 
     .excluded-pill { font-size: 11px; color: var(--red); }
+
+    /* ── Mobile: barra compatta ─────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .period-bar {
+        padding: 10px 12px;
+        gap: 8px 10px;
+        margin-bottom: 12px;
+      }
+
+      .period-head { width: 100%; gap: 6px; }
+      .period-title { font-size: 11px; }
+      .period-range { font-size: 11px; }
+
+      .period-chips { gap: 5px; width: 100%; }
+      .chip { font-size: 11px; padding: 4px 10px; }
+
+      .period-custom {
+        width: 100%;
+        align-items: flex-end;
+        gap: 6px;
+      }
+
+      .date-field { flex: 1 1 130px; }
+      .input--date { min-width: 0; width: 100%; font-size: 11px; padding: 4px 6px; }
+
+      .period-meta {
+        margin-left: 0;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .period-count { font-size: 11px; }
+    }
   `],
 })
 export class PeriodFilterComponent {

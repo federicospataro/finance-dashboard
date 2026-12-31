@@ -309,6 +309,13 @@ import { RecurringItem } from '../../services/recurring-analyzer';
     .rec-range { font-size: 11px; color: var(--text-muted); }
     .rec-every { font-size: 11px; color: var(--text-secondary); font-weight: 600; }
 
+    @media (max-width: 600px) {
+      .stat-card { padding: 16px; }
+      .stat-top { margin-bottom: 10px; }
+      .stat-icon { width: 30px; height: 30px; font-size: 1.05rem; }
+      .stat-value { font-size: 1.45rem; margin-bottom: 8px; }
+    }
+
     @media (max-width: 640px) {
       .rec-row { flex-direction: column; align-items: flex-start; }
       .rec-amounts { align-items: flex-start; }
