@@ -1,0 +1,111 @@
+{
+  "configVersion": 1,
+  "timestamp": 1798815737667,
+  "index": "/finance-dashboard/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/finance-dashboard/chunk-6C2EBIA2.js",
+        "/finance-dashboard/chunk-EQDQRRRY.js",
+        "/finance-dashboard/chunk-ICRXFGL6.js",
+        "/finance-dashboard/chunk-UYDHTGHO.js",
+        "/finance-dashboard/favicon.ico",
+        "/finance-dashboard/index.html",
+        "/finance-dashboard/main-APWU5YHS.js",
+        "/finance-dashboard/manifest.webmanifest",
+        "/finance-dashboard/polyfills-FFHMD2TL.js",
+        "/finance-dashboard/styles-R2DE3VDP.css"
+      ],
+      "patterns": []
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "urls": [
+        "/finance-dashboard/icons/apple-touch-icon.png",
+        "/finance-dashboard/icons/icon-128x128.png",
+        "/finance-dashboard/icons/icon-144x144.png",
+        "/finance-dashboard/icons/icon-152x152.png",
+        "/finance-dashboard/icons/icon-180x180.png",
+        "/finance-dashboard/icons/icon-192x192.png",
+        "/finance-dashboard/icons/icon-384x384.png",
+        "/finance-dashboard/icons/icon-512x512.png",
+        "/finance-dashboard/icons/icon-72x72.png",
+        "/finance-dashboard/icons/icon-96x96.png",
+        "/finance-dashboard/icons/icon-maskable-192x192.png",
+        "/finance-dashboard/icons/icon-maskable-512x512.png"
+      ],
+      "patterns": []
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "google-fonts",
+      "patterns": [
+        "https:\\/\\/fonts\\.googleapis\\.com\\/.*",
+        "https:\\/\\/fonts\\.gstatic\\.com\\/.*"
+      ],
+      "strategy": "performance",
+      "maxSize": 20,
+      "maxAge": 2592000000,
+      "timeoutMs": 5000,
+      "cacheQueryOptions": {
+        "ignoreVary": true
+      },
+      "version": 1
+    }
+  ],
+  "hashTable": {
+    "/finance-dashboard/chunk-6C2EBIA2.js": "d627ef527741cbd7e2352283fd9f46dd53455bbb",
+    "/finance-dashboard/chunk-EQDQRRRY.js": "c40057a332d0341d595cc1d005fc2ab4f2573957",
+    "/finance-dashboard/chunk-ICRXFGL6.js": "0efb919a5982087da8d855ec3a940cb90aab9809",
+    "/finance-dashboard/chunk-UYDHTGHO.js": "22ece65b6f68e30f96581f75de22e1e8977b4009",
+    "/finance-dashboard/favicon.ico": "7c5f797aa9dae930f49299bae032fbc59e8a564c",
+    "/finance-dashboard/icons/apple-touch-icon.png": "eee278a68abdf5cabf58cb8d466c8fd0b09c0520",
+    "/finance-dashboard/icons/icon-128x128.png": "d131a1345b81d6b519057a94498d29196447ab41",
+    "/finance-dashboard/icons/icon-144x144.png": "d188c0924a4aaef1bd0c6d07dede152c5cabca92",
+    "/finance-dashboard/icons/icon-152x152.png": "ae9912cb0ea44b3abaeb3275a96cbfc291364b06",
+    "/finance-dashboard/icons/icon-180x180.png": "dc6585248bb32ce0b57aa36622552ce0ddb08970",
+    "/finance-dashboard/icons/icon-192x192.png": "f69119b64ab7de39b1084da90a18b25fbcda3ed6",
+    "/finance-dashboard/icons/icon-384x384.png": "e1c6aeb9103be4361b387265fc68659a79e311c9",
+    "/finance-dashboard/icons/icon-512x512.png": "765b86a88e47bc7cc5e2c5068c8ba6489e09c3dd",
+    "/finance-dashboard/icons/icon-72x72.png": "f9dc3b1ed5c44fa59c2159f1d5d6268357a663a6",
+    "/finance-dashboard/icons/icon-96x96.png": "735ce44e806f99fbb891b9e7a697d61e75c1a899",
+    "/finance-dashboard/icons/icon-maskable-192x192.png": "24e8e7cb9aeda07b90dd9d9fc4ac235fdb80009b",
+    "/finance-dashboard/icons/icon-maskable-512x512.png": "3cacf9f0f87aaa3525a08d51f4d8283ad3f490a3",
+    "/finance-dashboard/index.html": "e8097f1eb834dcaae4c9c0e6b811c0707b3ae384",
+    "/finance-dashboard/main-APWU5YHS.js": "7a5c8e6c9f96fdc67b154105b07b900eae43ada1",
+    "/finance-dashboard/manifest.webmanifest": "f3b9d6d6d7e6e228191c7c4d49d6668b35713b11",
+    "/finance-dashboard/polyfills-FFHMD2TL.js": "f49b49a155bc7d192db62a4c15d0a612b460a667",
+    "/finance-dashboard/styles-R2DE3VDP.css": "c2001a08e682310faedd778e69265971287401e4"
+  },
+  "navigationUrls": [
+    {
+      "positive": true,
+      "regex": "^\\/.*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*\\.[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*$"
+    },
+    {
+      "positive": false,
+      "regex": "^\\/(?:.+\\/)?[^/]*__[^/]*\\/.*$"
+    }
+  ],
+  "navigationRequestStrategy": "performance"
+}
