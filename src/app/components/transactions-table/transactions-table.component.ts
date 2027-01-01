@@ -5,6 +5,7 @@ import { AppStateService, formatEur } from '../../services/app-state.service';
 import { UiService } from '../../services/ui.service';
 import { Transaction } from '../../models/transaction.model';
 import { getCategoryColor } from '../../services/categorization.service';
+import { ViewportService } from '../../services/viewport.service';
 
 type SortField = 'date' | 'description' | 'amount' | 'category';
 type SortDir   = 'asc' | 'desc';
@@ -33,7 +34,27 @@ const PAGE_SIZES = [25, 50, 100];
         </select>
       </div>
 
-      <!-- Table -->
+      <!-- Mobile: ordinamento (la tabella a colonne resta su desktop) -->
+      @if (isMobile()) {
+        <div class="mobile-sort">
+          <span class="ms-label">{{ ui.t('table.sort_by') }}</span>
+          <select
+            class="select ms-select"
+            [ngModel]="sortField()"
+            (ngModelChange)="setSortField($event)"
+          >
+            @for (col of columns(); track col.field) {
+              <option [value]="col.field">{{ col.label }}</option>
+            }
+          </select>
+          <button class="btn btn--ghost btn--sm" (click)="toggleSortDir()" [title]="ui.t('table.sort_dir')">
+            {{ sortDir() === 'asc' ? '↑' : '↓' }}
+          </button>
+        </div>
+      }
+
+      <!-- Table (desktop) -->
+      @if (!isMobile()) {
       <div class="table-wrap">
         <table class="txn-table">
           <thead>
@@ -138,6 +159,75 @@ const PAGE_SIZES = [25, 50, 100];
           </tbody>
         </table>
       </div>
+      } @else {
+        <!-- Mobile: cards — everything visible, no horizontal scrolling -->
+        @if (pagedTransactions().length === 0) {
+          <div class="empty-cards">{{ ui.t('table.no_results') }}</div>
+        }
+
+        <div class="txn-cards">
+          @for (txn of pagedTransactions(); track txn.id) {
+            <div class="txn-card" [class.excluded]="txn.excluded" [class.editing]="editingId() === txn.id">
+              <!-- riga 1: includi · data · importo -->
+              <div class="tc-row tc-head">
+                <input
+                  type="checkbox"
+                  class="exclude-check"
+                  [checked]="!txn.excluded"
+                  (change)="state.toggleExcluded(txn.id)"
+                  [title]="ui.t('table.exclude')"
+                />
+                <span class="tc-date">{{ formatDate(txn.date) }}</span>
+                @if (txn.excluded) {
+                  <span class="excluded-badge">{{ ui.t('table.excluded') }}</span>
+                }
+                <span class="tc-amount" [class.positive]="txn.amount > 0" [class.negative]="txn.amount < 0">
+                  {{ formatEur(txn.amount, true) }}
+                </span>
+              </div>
+
+              <!-- riga 2: descrizione + dettagli -->
+              <div class="tc-body">
+                <span class="tc-desc">{{ txn.description }}</span>
+                @if (txn.details && txn.details !== txn.description) {
+                  <span class="tc-details">
+                    {{ txn.details | slice:0:90 }}{{ txn.details.length > 90 ? '…' : '' }}
+                  </span>
+                }
+              </div>
+
+              <!-- riga 3: categoria (tocca per modificare) -->
+              <div class="tc-row tc-foot">
+                @if (editingId() === txn.id) {
+                  <select
+                    class="select select--inline"
+                    [(ngModel)]="editingCategory"
+                    (blur)="saveEdit(txn)"
+                    (keydown.enter)="saveEdit(txn)"
+                    (keydown.escape)="cancelEdit()"
+                  >
+                    @for (cat of state.allCategories(); track cat) {
+                      <option [value]="cat">{{ cat }}</option>
+                    }
+                  </select>
+                  <button class="btn btn--sm btn--primary" (click)="saveEdit(txn)">{{ ui.t('table.save') }}</button>
+                  <button class="btn btn--sm btn--ghost" (click)="cancelEdit()">{{ ui.t('table.cancel') }}</button>
+                } @else {
+                  <span
+                    class="cat-badge"
+                    [style.background]="getCategoryColor(txn.category) + '1a'"
+                    [style.color]="getCategoryColor(txn.category)"
+                    [style.border-color]="getCategoryColor(txn.category) + '44'"
+                    (click)="startEdit(txn)"
+                    [title]="ui.t('table.edit_category')"
+                  >{{ txn.category }}</span>
+                  <button class="btn btn--sm btn--ghost btn--icon" (click)="startEdit(txn)" [title]="ui.t('table.edit_category')">✏️</button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
 
       <!-- Pagination -->
       @if (totalPages() > 1) {
@@ -330,11 +420,129 @@ const PAGE_SIZES = [25, 50, 100];
 
       .page-info { margin-left: 12px; font-size: 12px; color: var(--text-muted); }
     }
+
+    /* ── Mobile: ordinamento + lista a card ─────────────────────────────── */
+    .mobile-sort {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+
+      .ms-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+      }
+
+      .ms-select { flex: 1; min-width: 0; padding: 6px 10px; }
+    }
+
+    .txn-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .txn-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      &.editing { border-color: var(--accent); box-shadow: var(--shadow-glow); }
+
+      &.excluded {
+        background: repeating-linear-gradient(
+          135deg,
+          transparent,
+          transparent 6px,
+          rgba(148, 163, 184, 0.09) 6px,
+          rgba(148, 163, 184, 0.09) 12px
+        );
+
+        .tc-desc, .tc-amount { color: var(--text-muted); text-decoration: line-through; }
+      }
+    }
+
+    .tc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tc-head {
+      .exclude-check { width: 18px; height: 18px; accent-color: var(--accent); flex-shrink: 0; }
+    }
+
+    .tc-date {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tc-amount {
+      margin-left: auto;
+      font-size: 15px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+
+      &.positive { color: var(--green); }
+      &.negative { color: var(--red); }
+    }
+
+    .tc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }
+
+    .tc-desc {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      overflow-wrap: anywhere;
+    }
+
+    .tc-details {
+      font-size: 11px;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tc-foot {
+      flex-wrap: wrap;
+
+      .cat-badge { font-size: 11px; }
+      .btn--icon { margin-left: auto; }
+    }
+
+    .empty-cards {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 32px 16px;
+      font-size: 13px;
+    }
   `],
 })
 export class TransactionsTableComponent {
   state = inject(AppStateService);
   ui    = inject(UiService);
+
+  /** < 768px: cards instead of the table */
+  readonly isMobile = inject(ViewportService).isMobile;
 
   readonly formatEur       = formatEur;
   readonly getCategoryColor = getCategoryColor;
@@ -388,6 +596,17 @@ export class TransactionsTableComponent {
   sort(field: SortField): void {
     if (this.sortField() === field) this.sortDir.update((d) => d === 'asc' ? 'desc' : 'asc');
     else { this.sortField.set(field); this.sortDir.set('asc'); }
+    this.currentPage.set(0);
+  }
+
+  /** Mobile sort selector */
+  setSortField(field: SortField): void {
+    this.sortField.set(field);
+    this.currentPage.set(0);
+  }
+
+  toggleSortDir(): void {
+    this.sortDir.update((d) => (d === 'asc' ? 'desc' : 'asc'));
     this.currentPage.set(0);
   }
 

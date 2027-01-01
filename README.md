@@ -46,7 +46,7 @@ Import the Excel/CSV exported by your home banking and get charts, insights, rec
 | 🏷️ **Categories** | Bank categories preserved, automatic rules fill the generic *"Altre uscite"* bucket, manual override per row by clicking the badge. |
 | 🧹 **Duplicate cleanup** | Content-based deduplication (same day + amount + description + details) across files and app versions; a one-click **Duplicates** check as a safety net. |
 | ⬇️ **Export** | **CSV** export that can be **re-imported** into the app (categories, original categories and the *excluded* flag are preserved) plus a **JSON** export. |
-| 🌍 **UX** | Italian / English, light / dark theme, localStorage persistence, fully responsive (slide-in drawer on mobile), safe-area aware for iPhone notches. |
+| 🌍 **UX** | Italian / English, light / dark theme, localStorage persistence, fully responsive (slide-in drawer on mobile, the transactions table becomes a card list with a sort selector), safe-area aware for iPhone notches. |
 | 📱 **PWA** | Service worker + manifest + icons: installable on the home screen, works **offline**, with an in-app *“new version available”* banner. |
 | 🔒 **Privacy** | No backend, no analytics: **nothing is uploaded**. All data stays in your browser's `localStorage` (see [Privacy](#-privacy)). |
 

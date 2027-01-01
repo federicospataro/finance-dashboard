@@ -1,9 +1,10 @@
-import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { CommonModule } from '@angular/common';
 import { AppStateService, formatEur } from './services/app-state.service';
 import { StatementParserService } from './services/statement-parser.service';
 import { UiService } from './services/ui.service';
+import { ViewportService } from './services/viewport.service';
 import { UploadComponent } from './components/upload/upload.component';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
 import { ChartsComponent } from './components/charts/charts.component';
@@ -613,14 +614,19 @@ export class AppComponent implements OnInit, OnDestroy {
   section  = signal<Section>('overview');
   collapsed = signal(false);
 
-  /** Mobile layout (< 768px): sidebar becomes an off-canvas drawer */
   /** PWA update banner */
   private readonly swUpdate = inject(SwUpdate, { optional: true });
   updateAvailable = signal(false);
 
-  isMobile    = signal(false);
+  /** Mobile layout (< 768px): sidebar becomes an off-canvas drawer */
+  readonly isMobile = inject(ViewportService).isMobile;
   mobileMenu  = signal(false);
   actionsOpen = signal(false);
+
+  // Close the drawer when the viewport becomes desktop
+  private readonly closeDrawerOnDesktop = effect(() => {
+    if (!this.isMobile()) this.mobileMenu.set(false);
+  });
 
   /**
    * iOS Safari ignora `user-scalable=no` in alcuni contesti: blocchiamo il
@@ -628,12 +634,6 @@ export class AppComponent implements OnInit, OnDestroy {
    * Per riabilitare lo zoom basta rimuovere questo listener.
    */
   private readonly blockGesture = (e: Event) => e.preventDefault();
-
-  private mediaQuery?: MediaQueryList;
-  private readonly onMediaChange = (e: MediaQueryListEvent) => {
-    this.isMobile.set(e.matches);
-    if (!e.matches) this.mobileMenu.set(false);
-  };
 
   hasData = computed(() => this.state.transactions().length > 0);
 
@@ -654,12 +654,7 @@ export class AppComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.state.hydrateFromStorage();
 
-    this.mediaQuery = window.matchMedia('(max-width: 768px)');
-    this.isMobile.set(this.mediaQuery.matches);
-    this.mediaQuery.addEventListener('change', this.onMediaChange);
-
     document.addEventListener('gesturestart', this.blockGesture, { passive: false });
-
 
     // Notify when a new version of the PWA has been downloaded
     if (this.swUpdate?.isEnabled) {
@@ -676,7 +671,6 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.mediaQuery?.removeEventListener('change', this.onMediaChange);
     document.removeEventListener('gesturestart', this.blockGesture);
   }
 
