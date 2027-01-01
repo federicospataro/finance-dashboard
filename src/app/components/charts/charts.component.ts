@@ -15,7 +15,7 @@ import { Chart, registerables } from 'chart.js';
 import { AppStateService } from '../../services/app-state.service';
 import { UiService } from '../../services/ui.service';
 import { MonthlyData } from '../../models/transaction.model';
-import { parseLocalDate, shortDateLabel } from '../../utils/date.utils';
+import { dayLabel } from '../../utils/date.utils';
 
 
 Chart.register(...registerables);
@@ -240,10 +240,9 @@ export class ChartsComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  /** YYYY-MM-DD → short localised label */
+  /** YYYY-MM-DD → short localised label (e.g. "01 Feb") */
   private formatDay(iso: string): string {
-    const d = parseLocalDate(iso);
-    return d ? shortDateLabel(d, this.ui.lang()) : iso;
+    return dayLabel(iso, this.ui.lang());
   }
 
   private buildPie(cats: { category: string; amount: number; color: string }[], th: ChartTheme): Chart {
